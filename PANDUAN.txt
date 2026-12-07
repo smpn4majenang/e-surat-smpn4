@@ -1,0 +1,236 @@
+====================================================================
+PANDUAN E-SURAT — SMP NEGERI 4 MAJENANG
+====================================================================
+Aplikasi manajemen surat sekolah: Surat Masuk, Surat Keluar,
+Disposisi, SPPD & Tugas, Data Pegawai, Laporan & Rekap.
+Backend: Google Apps Script (GAS) + Google Sheet.
+Frontend: satu file statis (index.html) — bisa dipasang di
+GitHub Pages maupun di VPS dengan Docker.
+
+DAFTAR FILE
+-----------
+- index.html        : aplikasi lengkap (satu file, CSS+JS di dalam).
+                      Isi WEBAPP_URL di bagian atas <script> dengan
+                      URL Web App GAS (lihat Langkah 3). Bila dikosongkan,
+                      aplikasi jalan dalam MODE DEMO (data contoh di
+                      localStorage peramban).
+- Code.gs           : backend Google Apps Script (JSON API).
+- Dockerfile        : image nginx:alpine untuk deploy ke VPS (Docker).
+- docker-compose.yml: cara menjalankan container di VPS (alternatif).
+- PANDUAN.txt       : file ini.
+
+====================================================================
+LANGKAH 1 — BUAT GOOGLE SHEET (DATABASE)
+====================================================================
+1. Buka Google Drive (akun Google sekolah), buat Spreadsheet baru.
+2. Beri nama, mis. "Database E-Surat SMPN 4 Majenang".
+3. Biarkan kosong — tab dan header dibuat otomatis oleh setup().
+   (Jangan isi manual; Code.gs yang membuatnya.)
+
+====================================================================
+LANGKAH 2 — TEMPEL Code.gs DAN JALANKAN setup()
+====================================================================
+1. Di Sheet tadi: menu Extensions > Apps Script.
+2. Hapus semua isi editor Code.gs bawaan.
+3. Tempel seluruh isi file Code.gs dari paket ini, lalu simpan
+   (ikon disket / Ctrl+S). Beri nama project, mis. "E-Surat SMPN 4".
+4. Di daftar fungsi (dropdown di toolbar), pilih "setup",
+   lalu tekan Run (▶).
+5. Saat diminta izin, klik Review permissions > pilih akun Google
+   sekolah > Allow. (Wajar: script butuh akses Spreadsheet.)
+6. Setelah selesai, kembali ke Sheet: akan ada 8 tab —
+   Profil, SuratMasuk, SuratKeluar, Disposisi, SPPD, Pegawai,
+   Pengguna, MasterData — lengkap dengan header dan data awal
+   (profil SMPN 4 Majenang, akun admin, 3 pegawai contoh,
+   3 surat masuk + 2 surat keluar + 2 disposisi + 1 SPPD contoh).
+   Data contoh ini ditandai ID berawalan "demo-" dan bisa dihapus
+   dari menu Pemeliharaan di aplikasi.
+
+CATATAN: menu "E-Surat > Setup Database" juga tersedia di Sheet
+(menu bar) bila setup perlu dijalankan ulang.
+
+====================================================================
+LANGKAH 3 — DEPLOY SEBAGAI WEB APP, SALIN URL /exec
+====================================================================
+1. Di editor Apps Script: Deploy > New deployment.
+2. Klik ikon roda gigi di samping "Select type" > pilih "Web app".
+3. Isi:
+   - Description : E-Surat SMPN 4 Majenang v1.0
+   - Execute as  : Me (akun Anda)
+   - Who has access: Anyone
+4. Klik Deploy, lalu salin "Web app URL" yang berakhiran /exec.
+   Contoh bentuknya:
+   https://script.google.com/macros/s/AKfycb.../exec
+5. PENTING: setiap kali Code.gs diubah dan disimpan, deploy ULANG
+   (Deploy > Manage deployments > Edit > Version: New version >
+   Deploy) agar perubahan ikut terbit. URL /exec-nya tetap sama.
+
+====================================================================
+LANGKAH 4 — ISI WEBAPP_URL DI index.html
+====================================================================
+1. Buka index.html dengan editor teks (Notepad / VS Code / nano).
+2. Di bagian atas <script>, cari baris:
+       const WEBAPP_URL = "";
+3. Tempel URL /exec dari Langkah 3 di antara tanda petik:
+       const WEBAPP_URL = "https://script.google.com/macros/s/AKfycb.../exec";
+4. Simpan file. Mulai sekarang semua baca/tulis lewat GAS + Sheet.
+   (Bila URL dikosongkan lagi, aplikasi kembali ke MODE DEMO.)
+
+====================================================================
+LANGKAH 5 — PUSH KE GITHUB + AKTIFKAN GITHUB PAGES
+====================================================================
+1. Buat repositori baru di GitHub (mis. e-surat-smpn4), publik.
+2. Unggah/salin semua file paket ini ke repo itu:
+   index.html, Code.gs, Dockerfile, docker-compose.yml, PANDUAN.txt
+   Contoh lewat terminal (di folder paket):
+     git init
+     git add .
+     git commit -m "E-Surat SMPN 4 Majenang v1.0"
+     git branch -M main
+     git remote add origin https://github.com/<username>/e-surat-smpn4.git
+     git push -u origin main
+3. Aktifkan GitHub Pages: di repo, Settings > Pages >
+   Source: "Deploy from a branch", Branch: main, Folder: / (root) >
+   Save.
+4. Tunggu 1-2 menit. Aplikasi terbuka di:
+   https://<username>.github.io/e-surat-smpn4/
+   (File index.html di root repo otomatis jadi halaman utama.)
+
+====================================================================
+LANGKAH 6 — LOGIN PERTAMA
+====================================================================
+- Buka alamat aplikasi (GitHub Pages / VPS).
+- Login bawaan: Nama Pengguna: admin | Kata Sandi: admin123
+- Setelah masuk, aplikasi menampilkan peringatan kuning karena
+  masih memakai kata sandi bawaan. Segera ganti:
+  klik "Ganti Kata Sandi" di peringatan itu, atau buka menu
+  Akses Pengguna > "Ganti Kata Sandi Saya".
+- Akun admin bisa menambah pengguna lain (Operator, Kepala
+  Sekolah) di menu Akses Pengguna.
+
+====================================================================
+ISI DATA AWAL & HAPUS DATA DEMO
+====================================================================
+- Profil sekolah sudah terisi (nama, alamat, kepala sekolah).
+  Periksa/ubah di menu Profil & Kop.
+- Pegawai: tambah di menu Data Pegawai (NIP, Nama, Jabatan, dst).
+- Master Data: Jenis Surat dan Sifat Surat bisa ditambah/dihapus
+  di menu Master Data; pilihan ini muncul di formulir surat.
+- Surat: registrasi di menu Surat Masuk / Surat Keluar. Nomor
+  Agenda terisi otomatis (naik dari nomor terbesar yang ada).
+- Disposisi: dibuat dari tabel Surat Masuk (tombol "Disposisi")
+  atau dari menu Alur Disposisi. Menyelesaikan disposisi: tombol
+  "Selesaikan", isi Tanggal Selesai + Catatan.
+- HAPUS DATA DEMO: menu Pemeliharaan > "Hapus Data Demo".
+  Menghapus semua baris contoh (ID berawalan "demo-") di Surat
+  Masuk/Keluar, Disposisi, SPPD, Pegawai, dan Master Data.
+  Akun admin TIDAK ikut terhapus. Data asli yang sudah diisi
+  tidak ikut terhapus.
+- CADANGAN: menu Pemeliharaan > "Unduh Cadangan (JSON)" —
+  mengunduh seluruh isi database sebagai satu file JSON.
+
+====================================================================
+DEPLOY KE VPS (DOCKER) — VPS 181.41.217.99
+====================================================================
+Backend tetap Google Apps Script + Google Sheet (tidak berubah).
+VPS/Docker HANYA menyajikan file statisnya (index.html).
+
+Yang dibutuhkan di VPS: Docker sudah terpasang (dan, bila memakai
+docker-compose.yml, Docker Compose). Port dan nama container di
+bawah ini adalah CONTOH — sesuaikan dengan setup Docker yang
+sudah ada di VPS tersebut.
+
+A. Ambil kode dari GitHub ke VPS
+--------------------------------
+Masuk ke VPS lewat SSH, lalu:
+  cd /home/ubuntu
+  git clone https://github.com/<username>/e-surat-smpn4.git
+  cd e-surat-smpn4
+(Ganti <username> dengan nama pengguna GitHub. Bila folder sudah
+ada, pakai "git pull" untuk menarik versi terbaru — lihat bagian D.)
+
+Pastikan WEBAPP_URL di index.html sudah diisi URL /exec GAS
+(Langkah 4) SEBELUM build, atau sesudahnya lalu rebuild.
+
+B. Build dan jalankan container (cara 1: docker run)
+----------------------------------------------------
+Di folder e-surat-smpn4 di VPS:
+  docker build -t e-surat .
+  docker run -d -p 8080:80 --name e-surat e-surat
+
+Artinya: image nginx:alpine menyajikan index.html; aplikasi
+terbuka di port 8080 VPS (http://181.41.217.99:8080).
+Port 8080 hanya contoh — ganti dengan port yang tersedia di VPS
+(mis. -p 8081:80). Bila memakai nama domain (mis.
+e-surat.wartam.web.id), arahkan DNS domain itu ke 181.41.217.99
+dan atur reverse proxy / TLS di Docker yang sudah ada di VPS.
+
+C. Cara alternatif (cara 2: docker compose)
+--------------------------------------------
+Di folder yang sama, file docker-compose.yml sudah tersedia:
+  docker compose up -d --build
+Berhenti:
+  docker compose down
+Periksa status:
+  docker ps
+  docker logs e-surat
+
+D. Update aplikasi (setelah ada perubahan di GitHub)
+----------------------------------------------------
+Di VPS, di folder e-surat-smpn4:
+  git pull
+  docker build -t e-surat .
+  docker stop e-surat
+  docker rm e-surat
+  docker run -d -p 8080:80 --name e-surat e-surat
+Atau bila memakai compose:
+  git pull
+  docker compose up -d --build
+(Pakai port dan nama container yang sama dengan saat pertama
+menjalankan, supaya tidak bentrok dengan container lama.)
+
+E. Catatan
+----------
+- File statis saja yang disajikan dari VPS; data tetap tersimpan
+  di Google Sheet melalui GAS, jadi container tidak menyimpan
+  data apa pun dan aman di-rebuild kapan saja.
+- Bila aplikasi tidak terbuka setelah run, cek: container jalan
+  (docker ps), port tidak dipakai container lain, dan firewall
+  VPS mengizinkan port yang dipakai.
+
+====================================================================
+CARA KERJA SINGKAT (untuk yang penasaran)
+====================================================================
+- Frontend memanggil GAS lewat GET (?action=...) untuk membaca,
+  dan POST (body JSON, Content-Type: text/plain) untuk menulis —
+  cara ini menghindari preflight CORS.
+- Respons GAS selalu JSON: {ok:true, data:...} atau
+  {ok:false, error:"..."}.
+- Kata sandi disimpan sebagai hash SHA-256 di tab Pengguna dan
+  tidak pernah dikembalikan oleh API list pengguna.
+- Sesi login disimpan di sessionStorage (hilang saat tab ditutup).
+- Mode demo (WEBAPP_URL kosong) menyimpan data di localStorage
+  peramban — hanya untuk mencoba sebelum GAS dipasang.
+
+====================================================================
+TROUBLESHOOTING
+====================================================================
+- "Tidak dapat terhubung / Backend tidak merespons":
+  periksa WEBAPP_URL di index.html (harus URL /exec yang benar),
+  pastikan deployment Web App masih aktif (Who has access: Anyone)
+  dan Code.gs sudah di-deploy ulang setelah perubahan terakhir.
+- Login gagal padahal akun benar: pastikan tab Pengguna di Sheet
+  berisi akun itu dengan Status "Aktif", dan jalankan setup()
+  sekali bila tab Pengguna masih kosong.
+- Halaman GitHub Pages masih versi lama: tunggu 1-2 menit lalu
+  muat ulang dengan Ctrl+Shift+R (hapus cache).
+- Data demo masih muncul setelah dihapus: muat ulang halaman;
+  pastikan tombol "Hapus Data Demo" ditekan di menu Pemeliharaan
+  dan tidak ada error di layar.
+- Di VPS container tidak jalan: cek "docker logs e-surat" dan
+  pastikan port yang dipakai belum dipakai container lain
+  ("docker ps" untuk melihat port yang sudah terpakai).
+
+====================================================================
+Versi 1.0 — 7 Desember 2026 — SMP Negeri 4 Majenang
+====================================================================

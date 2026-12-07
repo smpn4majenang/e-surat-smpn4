@@ -1,0 +1,12 @@
+# E-Surat SMP Negeri 4 Majenang
+# Jalankan:  docker compose up -d --build
+# Berhenti:   docker compose down
+# Port 8080 dan nama container di bawah ini hanya contoh —
+# sesuaikan dengan setup Docker yang sudah ada di VPS.
+services:
+  e-surat:
+    build: .
+    container_name: e-surat
+    ports:
+      - "8080:80"
+    restart: unless-stopped
